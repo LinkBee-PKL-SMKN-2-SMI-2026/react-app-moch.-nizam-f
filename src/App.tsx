@@ -1,6 +1,9 @@
+import { useState } from "react"
 import EmployeeCard from "./components/EmployeeCard"
+import EmployeeForm from "./components/EmployeeForm"
+import type { Employee } from "./types/employee"
 
-const employees = [
+const initialEmployees: Employee[] = [
   {
     id: 1,
     name: "Budi Santoso",
@@ -39,13 +42,24 @@ const employees = [
 ]
 
 export default function App() {
+  const [employees, setEmployees] = useState<Employee[]>(initialEmployees)
+
+  const handleAddEmployee = (newEmployee: Employee) => {
+    setEmployees((prevEmployees) => [
+      ...prevEmployees,
+      newEmployee,
+    ])
+  }
+
   return (
-    <main className="min-h-screen bg-gray-100 p-8">
-      <h1 className="mb-8 text-3xl font-bold text-gray-800">
+    <main className="min-h-screen bg-slate-100 p-8">
+      <h1 className="mb-8 text-4xl font-bold text-slate-800">
         Employee List
       </h1>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <EmployeeForm onAddEmployee={handleAddEmployee} />
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {employees.map((employee) => (
           <EmployeeCard
             key={employee.id}
