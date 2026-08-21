@@ -1,8 +1,13 @@
+import { useState } from "react"
 import { useForm } from "react-hook-form"
-import type { Vehicle } from "../types/vehicle"
+import axios from "axios"
+
+const ADMIN_TOKEN =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ODc0NmQyMC1lZTZjLTQzMjUtYWEwOC1lYzg2N2IxODM0ZmUiLCJlbWFpbCI6ImFkbWluQHJlbnRjYXIuY29tIiwiaWF0IjoxNzg3MzIyNzE0LCJleHAiOjE3ODczMjM2MTR9.1ZYVQBycBjxT-FxlBK0fRv1p1y6ri5WJbOGe4zeUZ6g"
+const API_URL = "https://rent-car-pkl.linkbee.id/api/vehicles"
 
 interface VehicleFormProps {
-  onAddVehicle: (vehicle: Vehicle) => void
+  onSuccess: () => void
 }
 
 interface FormInputs {
@@ -10,38 +15,32 @@ interface FormInputs {
   brand: string
   plateNumber: string
   transmission: "MANUAL" | "AUTOMATIC"
-  categoryName: string
+  categoryId: string
 }
 
-export default function VehicleForm({ onAddVehicle }: VehicleFormProps) {
+export default function VehicleForm({ onSuccess }: VehicleFormProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const { register, handleSubmit, reset } = useForm<FormInputs>()
 
-  const onSubmit = (data: FormInputs) => {
-    // Bikin object baru yang strukturnya PERSIS sama type Vehicle lu
-    const newVehicle: Vehicle = {
-      id: crypto.randomUUID(),
-      name: data.name,
-      brand: data.brand,
-      plateNumber: data.plateNumber,
-      transmission: data.transmission,
-      categoryId: crypto.randomUUID(), // Dummy ID buat relasi
-      model: null,
-      year: null,
-      fuelType: null,
-      seatingCapacity: null,
-      imageUrl: null,
-      isActive: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      category: {
-        id: crypto.randomUUID(),
-        name: data.categoryName,
-      },
-      rates: [],
-    }
+  const onSubmit = async (data: FormInputs) => {
+    try {
+      setIsSubmitting(true)
 
-    onAddVehicle(newVehicle)
-    reset() // Kosongin form setelah submit
+      await axios.post(API_URL, data, {
+        headers: {
+          Authorization: `Bearer ${ADMIN_TOKEN}`,
+        },
+      })
+
+      reset()
+      onSuccess()
+    } catch (err: any) {
+      const errorMessage =
+        err.response?.data?.message || "Gagal menambahkan kendaraan"
+      alert(errorMessage)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -52,37 +51,49 @@ export default function VehicleForm({ onAddVehicle }: VehicleFormProps) {
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-600">Nama Kendaraan</label>
+          <label className="mb-1 block text-sm font-medium text-slate-600">
+            Nama Kendaraan
+          </label>
           <input
             {...register("name", { required: true })}
-            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
             placeholder="Misal: Civic"
+            disabled={isSubmitting}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-600">Merek</label>
+          <label className="mb-1 block text-sm font-medium text-slate-600">
+            Merek
+          </label>
           <input
             {...register("brand", { required: true })}
-            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
             placeholder="Misal: Honda"
+            disabled={isSubmitting}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-600">Nomor Plat</label>
+          <label className="mb-1 block text-sm font-medium text-slate-600">
+            Nomor Plat
+          </label>
           <input
             {...register("plateNumber", { required: true })}
-            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
             placeholder="Misal: B 1234 ABC"
+            disabled={isSubmitting}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-600">Transmisi</label>
+          <label className="mb-1 block text-sm font-medium text-slate-600">
+            Transmisi
+          </label>
           <select
             {...register("transmission", { required: true })}
-            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
+            disabled={isSubmitting}
           >
             <option value="">Pilih Transmisi...</option>
             <option value="MANUAL">MANUAL</option>
@@ -91,19 +102,28 @@ export default function VehicleForm({ onAddVehicle }: VehicleFormProps) {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-600">Kategori</label>
-          <input
-            {...register("categoryName", { required: true })}
-            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-            placeholder="Misal: Sedan, SUV"
-          />
+          <label className="mb-1 block text-sm font-medium text-slate-600">
+            Kategori
+          </label>
+          <select
+            {...register("categoryId", { required: true })}
+            className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
+            disabled={isSubmitting}
+          >
+            <option value="">Pilih Kategori...</option>
+            <option value="7fdb7fdb-4a93-4c78-858b-32c6457aa15b">Sedan</option>
+            <option value="38c39f36-bc42-4d60-b33e-63c31be26320">MPV</option>
+            <option value="04cc14b0-6964-497a-b30f-57e37f5c26d6">SUV</option>
+            <option value="239c63b2-a2e8-41cf-ad50-d0dd2fc44ed8">Pickup</option>
+          </select>
         </div>
 
         <button
           type="submit"
-          className="mt-2 rounded-lg bg-blue-600 py-2.5 font-semibold text-white transition-colors hover:bg-blue-700"
+          disabled={isSubmitting}
+          className="mt-2 rounded-lg bg-blue-600 py-2.5 font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-slate-400"
         >
-          Simpan Kendaraan Sementara
+          {isSubmitting ? "Menyimpan..." : "Simpan Kendaraan"}
         </button>
       </form>
     </div>
