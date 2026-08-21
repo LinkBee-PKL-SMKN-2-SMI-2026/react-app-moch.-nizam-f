@@ -1,14 +1,11 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { useNavigate } from "react-router-dom"
 import axios from "axios"
 
 const ADMIN_TOKEN =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ODc0NmQyMC1lZTZjLTQzMjUtYWEwOC1lYzg2N2IxODM0ZmUiLCJlbWFpbCI6ImFkbWluQHJlbnRjYXIuY29tIiwiaWF0IjoxNzg3MzIyNzE0LCJleHAiOjE3ODczMjM2MTR9.1ZYVQBycBjxT-FxlBK0fRv1p1y6ri5WJbOGe4zeUZ6g"
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ODc0NmQyMC1lZTZjLTQzMjUtYWEwOC1lYzg2N2IxODM0ZmUiLCJlbWFpbCI6ImFkbWluQHJlbnRjYXIuY29tIiwiaWF0IjoxNzg3MzI0Mjc4LCJleHAiOjE3ODczMjUxNzh9.urswb6UoiBGuQZjHNWljyG85MZrPquIQEu9ujUIx5d8"
 const API_URL = "https://rent-car-pkl.linkbee.id/api/vehicles"
-
-interface VehicleFormProps {
-  onSuccess: () => void
-}
 
 interface FormInputs {
   name: string
@@ -18,9 +15,10 @@ interface FormInputs {
   categoryId: string
 }
 
-export default function VehicleForm({ onSuccess }: VehicleFormProps) {
+export default function VehicleAdd() {
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { register, handleSubmit, reset } = useForm<FormInputs>()
+  const { register, handleSubmit } = useForm<FormInputs>()
+  const navigate = useNavigate()
 
   const onSubmit = async (data: FormInputs) => {
     try {
@@ -32,8 +30,8 @@ export default function VehicleForm({ onSuccess }: VehicleFormProps) {
         },
       })
 
-      reset()
-      onSuccess()
+      // Redirect otomatis ke halaman daftar kendaraan
+      navigate("/vehicles")
     } catch (err: any) {
       const errorMessage =
         err.response?.data?.message || "Gagal menambahkan kendaraan"
@@ -44,10 +42,10 @@ export default function VehicleForm({ onSuccess }: VehicleFormProps) {
   }
 
   return (
-    <div className="rounded-xl bg-white p-6 shadow-md">
-      <h2 className="mb-4 text-xl font-bold text-slate-800">
-        Tambah Kendaraan
-      </h2>
+    <div className="max-w-xl rounded-xl bg-white p-6 shadow-md">
+      <h1 className="mb-6 text-2xl font-bold text-slate-800">
+        Tambah Kendaraan Baru
+      </h1>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div>

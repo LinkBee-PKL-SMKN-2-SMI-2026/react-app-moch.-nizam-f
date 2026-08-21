@@ -3,7 +3,7 @@ import axios from "axios"
 import type { Vehicle } from "../types/vehicle"
 
 const ADMIN_TOKEN =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ODc0NmQyMC1lZTZjLTQzMjUtYWEwOC1lYzg2N2IxODM0ZmUiLCJlbWFpbCI6ImFkbWluQHJlbnRjYXIuY29tIiwiaWF0IjoxNzg3MzIyNzE0LCJleHAiOjE3ODczMjM2MTR9.1ZYVQBycBjxT-FxlBK0fRv1p1y6ri5WJbOGe4zeUZ6g"
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ODc0NmQyMC1lZTZjLTQzMjUtYWEwOC1lYzg2N2IxODM0ZmUiLCJlbWFpbCI6ImFkbWluQHJlbnRjYXIuY29tIiwiaWF0IjoxNzg3MzI0Mjc4LCJleHAiOjE3ODczMjUxNzh9.urswb6UoiBGuQZjHNWljyG85MZrPquIQEu9ujUIx5d8"
 const API_URL = "https://rent-car-pkl.linkbee.id/api/vehicles"
 
 interface VehicleCardProps {
