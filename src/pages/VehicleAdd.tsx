@@ -1,11 +1,7 @@
-import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { useNavigate } from "react-router-dom"
-import axios from "axios"
-
-const ADMIN_TOKEN =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ODc0NmQyMC1lZTZjLTQzMjUtYWEwOC1lYzg2N2IxODM0ZmUiLCJlbWFpbCI6ImFkbWluQHJlbnRjYXIuY29tIiwiaWF0IjoxNzg3MzI0Mjc4LCJleHAiOjE3ODczMjUxNzh9.urswb6UoiBGuQZjHNWljyG85MZrPquIQEu9ujUIx5d8"
-const API_URL = "https://rent-car-pkl.linkbee.id/api/vehicles"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import api from "../services/api"
 
 interface FormInputs {
   name: string
@@ -16,29 +12,25 @@ interface FormInputs {
 }
 
 export default function VehicleAdd() {
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const { register, handleSubmit } = useForm<FormInputs>()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
-  const onSubmit = async (data: FormInputs) => {
-    try {
-      setIsSubmitting(true)
-
-      await axios.post(API_URL, data, {
-        headers: {
-          Authorization: `Bearer ${ADMIN_TOKEN}`,
-        },
-      })
-
-      // Redirect otomatis ke halaman daftar kendaraan
+  const addMutation = useMutation({
+    mutationFn: async (data: FormInputs) => {
+      await api.post("/vehicles", data)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["vehicles"] })
       navigate("/vehicles")
-    } catch (err: any) {
-      const errorMessage =
-        err.response?.data?.message || "Gagal menambahkan kendaraan"
-      alert(errorMessage)
-    } finally {
-      setIsSubmitting(false)
-    }
+    },
+    onError: (err: any) => {
+      alert(err.response?.data?.message || "Gagal menambahkan kendaraan")
+    },
+  })
+
+  const onSubmit = (data: FormInputs) => {
+    addMutation.mutate(data)
   }
 
   return (
@@ -56,7 +48,7 @@ export default function VehicleAdd() {
             {...register("name", { required: true })}
             className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
             placeholder="Misal: Civic"
-            disabled={isSubmitting}
+            disabled={addMutation.isPending}
           />
         </div>
 
@@ -68,7 +60,7 @@ export default function VehicleAdd() {
             {...register("brand", { required: true })}
             className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
             placeholder="Misal: Honda"
-            disabled={isSubmitting}
+            disabled={addMutation.isPending}
           />
         </div>
 
@@ -80,7 +72,7 @@ export default function VehicleAdd() {
             {...register("plateNumber", { required: true })}
             className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
             placeholder="Misal: B 1234 ABC"
-            disabled={isSubmitting}
+            disabled={addMutation.isPending}
           />
         </div>
 
@@ -91,7 +83,7 @@ export default function VehicleAdd() {
           <select
             {...register("transmission", { required: true })}
             className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
-            disabled={isSubmitting}
+            disabled={addMutation.isPending}
           >
             <option value="">Pilih Transmisi...</option>
             <option value="MANUAL">MANUAL</option>
@@ -106,7 +98,7 @@ export default function VehicleAdd() {
           <select
             {...register("categoryId", { required: true })}
             className="w-full rounded-lg border border-slate-300 p-2 outline-none focus:border-blue-500"
-            disabled={isSubmitting}
+            disabled={addMutation.isPending}
           >
             <option value="">Pilih Kategori...</option>
             <option value="7fdb7fdb-4a93-4c78-858b-32c6457aa15b">Sedan</option>
@@ -118,10 +110,10 @@ export default function VehicleAdd() {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={addMutation.isPending}
           className="mt-2 rounded-lg bg-blue-600 py-2.5 font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-slate-400"
         >
-          {isSubmitting ? "Menyimpan..." : "Simpan Kendaraan"}
+          {addMutation.isPending ? "Menyimpan..." : "Simpan Kendaraan"}
         </button>
       </form>
     </div>

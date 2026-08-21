@@ -1,41 +1,32 @@
-import { useState } from "react"
-import axios from "axios"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import api from "../services/api"
 import type { Vehicle } from "../types/vehicle"
-
-const ADMIN_TOKEN =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ODc0NmQyMC1lZTZjLTQzMjUtYWEwOC1lYzg2N2IxODM0ZmUiLCJlbWFpbCI6ImFkbWluQHJlbnRjYXIuY29tIiwiaWF0IjoxNzg3MzI0Mjc4LCJleHAiOjE3ODczMjUxNzh9.urswb6UoiBGuQZjHNWljyG85MZrPquIQEu9ujUIx5d8"
-const API_URL = "https://rent-car-pkl.linkbee.id/api/vehicles"
 
 interface VehicleCardProps {
   vehicle: Vehicle
-  onSuccess: () => void
 }
 
-export default function VehicleCard({ vehicle, onSuccess }: VehicleCardProps) {
-  const [isDeleting, setIsDeleting] = useState(false)
+export default function VehicleCard({ vehicle }: VehicleCardProps) {
+  const queryClient = useQueryClient()
 
-  const handleDelete = async () => {
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await api.delete(`/vehicles/${id}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["vehicles"] })
+    },
+    onError: (err: any) => {
+      alert(err.response?.data?.message || "Gagal menghapus kendaraan")
+    },
+  })
+
+  const handleDelete = () => {
     const isConfirmed = window.confirm(
       `Apakah Anda yakin ingin menghapus ${vehicle.name}?`
     )
-
-    if (!isConfirmed) return
-
-    try {
-      setIsDeleting(true)
-      await axios.delete(`${API_URL}/${vehicle.id}`, {
-        headers: {
-          Authorization: `Bearer ${ADMIN_TOKEN}`,
-        },
-      })
-
-      onSuccess()
-    } catch (err: any) {
-      const errorMessage =
-        err.response?.data?.message || "Gagal menghapus kendaraan"
-      alert(errorMessage)
-    } finally {
-      setIsDeleting(false)
+    if (isConfirmed) {
+      deleteMutation.mutate(vehicle.id)
     }
   }
 
@@ -49,10 +40,10 @@ export default function VehicleCard({ vehicle, onSuccess }: VehicleCardProps) {
 
         <button
           onClick={handleDelete}
-          disabled={isDeleting}
+          disabled={deleteMutation.isPending}
           className="rounded bg-red-100 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-200 disabled:opacity-50"
         >
-          {isDeleting ? "..." : "Hapus"}
+          {deleteMutation.isPending ? "..." : "Hapus"}
         </button>
       </div>
 
